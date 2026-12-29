@@ -1,0 +1,30 @@
+
+name: MetaSafe Keep Alive
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+
+    steps:
+      - name: Ping MetaSafe
+        run: |
+          STATUS=$(curl -sS -o /dev/null \
+            -w "%{http_code}" \
+            --max-time 60 \
+            https://www.mtsledger.com/health/)
+
+          echo "MetaSafe HTTP status: $STATUS"
+
+          if [ "$STATUS" -lt 200 ] || [ "$STATUS" -ge 500 ]; then
+            echo "MetaSafe health check failed"
+            exit 1
+          fi
